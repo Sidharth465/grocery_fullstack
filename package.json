@@ -1,0 +1,36 @@
+{
+  "name": "grocery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FreshGo — full-stack grocery platform: TypeScript microservices (auth, product, cart, order, gateway) + Expo mobile app",
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @grocery/shared && npm run build --workspaces --if-present",
+    "build:shared": "npm run build -w @grocery/shared",
+    "dev:auth": "npm run dev -w @grocery/auth-service",
+    "dev:product": "npm run dev -w @grocery/product-service",
+    "dev:cart": "npm run dev -w @grocery/cart-service",
+    "dev:order": "npm run dev -w @grocery/order-service",
+    "dev:gateway": "npm run dev -w @grocery/gateway",
+    "dev:all": "npm run build:shared && concurrently -n auth,product,cart,order,gateway -c blue,green,yellow,magenta,cyan \"npm:dev:auth\" \"npm:dev:product\" \"npm:dev:cart\" \"npm:dev:order\" \"npm:dev:gateway\"",
+    "lint": "eslint \"packages/**/*.{ts,tsx}\" \"services/**/*.{ts,tsx}\"",
+    "format": "prettier --write \"**/*.{ts,js,json,md}\"",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "mobile": "npm --prefix mobile start",
+    "seed:catalog": "node scripts/seed-catalog.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.27.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.32.1"
+  }
+}

@@ -1,0 +1,33 @@
+# Dependencies & build
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Secrets & env
+.env
+.env.local
+.env.*.local
+**/.env
+!**/.env.example
+
+# Logs & OS
+*.log
+.DS_Store
+dump.rdb
+
+# IDE
+.idea/
+.vscode/
+
+# Mobile native / Expo (regenerate with prebuild / run)
+mobile/ios/
+mobile/android/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/expo-env.d.ts

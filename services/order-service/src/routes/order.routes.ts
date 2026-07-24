@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { asyncHandler, requireAdmin, requireAuth } from '@grocery/shared';
+import { config } from '../config/index.js'; import { orderController } from '../controllers/order.controller.js';
+const auth = { jwtSecret: config.JWT_ACCESS_SECRET, internalApiKey: config.INTERNAL_API_KEY, trustGatewayHeaders: true };
+export const orderRouter = Router();
+orderRouter.post('/checkout', requireAuth(auth), asyncHandler(orderController.checkout));
+orderRouter.get('/admin/all', requireAuth(auth), requireAdmin(), asyncHandler(orderController.listAll));
+orderRouter.patch('/:id/status', requireAuth(auth), requireAdmin(), asyncHandler(orderController.status));
+orderRouter.post('/:id/cancel', requireAuth(auth), asyncHandler(orderController.cancel));
+orderRouter.get('/:id', requireAuth(auth), asyncHandler(orderController.get));
+orderRouter.get('/', requireAuth(auth), asyncHandler(orderController.list));

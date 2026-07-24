@@ -1,0 +1,15 @@
+import { Router, type RequestHandler } from 'express';
+import { asyncHandler, ForbiddenError, requireAuth } from '@grocery/shared';
+import { config } from '../config/index.js';
+import { cartController } from '../controllers/cart.controller.js';
+const auth = { jwtSecret: config.JWT_ACCESS_SECRET, internalApiKey: config.INTERNAL_API_KEY, trustGatewayHeaders: true };
+const internal: RequestHandler = (req, _res, next) => req.headers['x-internal-key'] === config.INTERNAL_API_KEY ? next() : next(new ForbiddenError('Internal service authentication required'));
+const summaryAccess: RequestHandler = (req, res, next) => { if (req.headers['x-internal-key'] === config.INTERNAL_API_KEY && req.headers['x-user-id']) { req.user = { sub: String(req.headers['x-user-id']), role: 'USER', email: '', ver: 0 }; next(); return; } requireAuth(auth)(req, res, next); };
+export const cartRouter = Router();
+cartRouter.get('/', requireAuth(auth), asyncHandler(cartController.get));
+cartRouter.post('/items', requireAuth(auth), asyncHandler(cartController.add));
+cartRouter.patch('/items/:productId', requireAuth(auth), asyncHandler(cartController.update));
+cartRouter.delete('/items/:productId', requireAuth(auth), asyncHandler(cartController.remove));
+cartRouter.delete('/internal/:userId', internal, asyncHandler(cartController.internalClear));
+cartRouter.delete('/', requireAuth(auth), asyncHandler(cartController.clear));
+cartRouter.get('/summary', summaryAccess, asyncHandler(cartController.summary));
